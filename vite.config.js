@@ -1,1 +1,1 @@
-import{defineConfig}from'vite';export default defineConfig({server:{host:true}});
+import {defineConfig} from 'vite'; export default defineConfig({base:'/Lannn/',server:{host:true},build:{outDir:'dist'}});
