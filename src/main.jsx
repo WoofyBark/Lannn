@@ -3,6 +3,18 @@ import { createRoot } from 'react-dom/client';
 import { products, faqs, paymentMethods } from './data.js';
 import './style.css';
 
+function ProductCard({ product }) {
+  return <article className="card">
+    <div className="product-mark" aria-hidden="true"><span>HS</span><b>{product.badge}</b></div>
+    <div className="inside">
+      <small>{product.category.toUpperCase()} · {product.term || 'Listed'}</small>
+      <h3>{product.name}</h3>
+      <p>{product.description}</p>
+      <div className="price"><strong>£{product.price.toFixed(2)}</strong><button type="button" disabled title="Checkout has not been implemented">Checkout unavailable</button></div>
+    </div>
+  </article>;
+}
+
 const routes = {
   '/': 'HollowSpace',
   '/boosts': 'Server boosts',
@@ -91,21 +103,6 @@ function App() {
     submittedCode.current = '';
     if (clean.length === 5 && index < 2) inputs.current[index + 1]?.focus();
     if (updated.every(group => group.length === 5)) validateCode(updated.join('-'));
-  }
-
-  function ProductCard({ product }) {
-    return <article className="card">
-      <div className="product-mark" aria-hidden="true"><span>HS</span><b>{product.badge}</b></div>
-      <div className="inside">
-        <small>{product.category.toUpperCase()} · {product.term || 'Listed'}</small>
-        <h3>{product.name}</h3>
-        <p>{product.description}</p>
-        <div className="price">
-          <strong>£{product.price.toFixed(2)}</strong>
-          <button type="button" disabled title="Checkout has not been implemented">Checkout unavailable</button>
-        </div>
-      </div>
-    </article>;
   }
 
   const heading = routes[path] || 'Page not found';
