@@ -68,14 +68,14 @@ app.use((req, res, next) => {
 app.use('/api/', rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 50,
-  standardHeaders: 'draft-8',
+  standardHeaders: 'draft-7',
   legacyHeaders: false,
 }));
 
 const redemptionLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
-  standardHeaders: 'draft-8',
+  standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: { status: 'limited', message: 'Too many validation attempts. Try again later.' },
 });
