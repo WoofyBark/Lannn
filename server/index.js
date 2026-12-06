@@ -5,6 +5,7 @@ import Database from 'better-sqlite3';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const app = express();
 const port = Number.parseInt(process.env.PORT || '3001', 10);
@@ -135,17 +136,23 @@ app.use((err, req, res, next) => {
   return res.status(500).json({ error: 'Internal server error.' });
 });
 
-const server = app.listen(port, () => {
-  console.log(`HollowSpace API listening on port ${port}`);
-});
+const isDirectExecution = process.argv[1]
+  && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
 
-function shutdown() {
-  server.close(() => {
+function startServer(listenPort = port) {
+  return app.listen(listenPort, () => {
+    console.log(`HollowSpace API listening on port ${listenPort}`);
+  });
+}
+
+if (isDirectExecution) {
+  const server = startServer();
+  const shutdown = () => server.close(() => {
     db.close();
     process.exit(0);
   });
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
 }
-process.on('SIGINT', shutdown);
-process.on('SIGTERM', shutdown);
 
-export { app, db, server };
+export { app, db, startServer };
