@@ -51,7 +51,6 @@ app.disable('x-powered-by');
 app.use(helmet());
 app.use(express.json({ limit: '12kb', strict: true }));
 
-// CORS is opt-in. Set ALLOWED_ORIGINS to exact trusted origins, comma-separated.
 app.use((req, res, next) => {
   const origin = req.get('origin');
   if (!origin) return next();
@@ -78,7 +77,7 @@ const redemptionLimiter = rateLimit({
   limit: 10,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
-  message: { status: 'limited', message: 'Too many validation attempts. Try again later.' },
+  message: { status: 'limited', message: 'The redemption service is unavailable. Please try again later.' },
 });
 
 const normalizeCode = value => String(value ?? '').trim().toUpperCase();
@@ -104,7 +103,7 @@ app.get('/api/products', (req, res) => {
 app.post('/api/redeem/validate', redemptionLimiter, (req, res) => {
   const code = normalizeCode(req.body?.code);
   if (!/^[A-Z0-9]{5}(?:-[A-Z0-9]{5}){2}$/.test(code)) {
-    return res.status(400).json({ status: 'invalid', message: 'Enter a code in three groups of five characters.' });
+    return res.status(400).json({ status: 'invalid', message: 'We couldn’t validate your code.' });
   }
 
   const redemption = db.prepare(
@@ -112,19 +111,18 @@ app.post('/api/redeem/validate', redemptionLimiter, (req, res) => {
   ).get(hashCode(code));
 
   if (!redemption) {
-    return res.status(404).json({ status: 'unavailable', message: 'Code unavailable or not eligible.' });
+    return res.status(404).json({ status: 'unavailable', message: 'We couldn’t validate your code.' });
   }
   if (redemption.status === 'redeemed') {
-    return res.status(409).json({ status: 'redeemed', message: 'Code unavailable or not eligible.' });
+    return res.status(409).json({ status: 'redeemed', message: 'We couldn’t validate your code.' });
   }
 
   const expiry = redemption.expires_at ? Date.parse(redemption.expires_at) : null;
   if (redemption.status === 'expired' || (expiry !== null && Number.isFinite(expiry) && expiry < Date.now())) {
-    return res.status(410).json({ status: 'expired', message: 'Code unavailable or not eligible.' });
+    return res.status(410).json({ status: 'expired', message: 'We couldn’t validate your code.' });
   }
 
-  // Validation only. This endpoint deliberately does not mark a code redeemed or claim it.
-  return res.json({ status: 'valid', message: 'Code appears eligible. Claiming and fulfillment are not implemented.' });
+  return res.json({ status: 'valid', message: 'Code Checked.' });
 });
 
 app.use((req, res) => res.status(404).json({ error: 'Not found.' }));
