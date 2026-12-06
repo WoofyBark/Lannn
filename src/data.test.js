@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { products, paymentMethods, faqs } from './data.js';
 
-test('catalogue IDs are unique and every listing has approved copy and valid pricing', () => {
+test('catalogue IDs are unique and every listing has valid copy and pricing', () => {
   assert.equal(new Set(products.map(p => p.id)).size, products.length);
   for (const p of products) {
     assert.ok(p.name && p.description, 'missing copy for ' + p.id);
@@ -12,28 +12,31 @@ test('catalogue IDs are unique and every listing has approved copy and valid pri
   }
 });
 
-test('Nitro catalogue uses the approved names, descriptions and prices', () => {
+test('Basic and Premium Nitro plans have the requested terms and prices', () => {
   const nitro = products.filter(p => p.category === 'Accounts');
-  assert.deepEqual(nitro.map(p => p.name), ['User Nitro · 1 Month', 'User Nitro · 3 Months', 'User Nitro · 12 Months']);
-  assert.deepEqual(nitro.map(p => p.description), ['One month of Discord Nitro.', 'Three months of Discord Nitro.', 'Twelve months of Discord Nitro.']);
-  assert.deepEqual(nitro.map(p => p.price), [5, 15, 60]);
-  assert.deepEqual(nitro.map(p => p.term), ['1 Month', '3 Months', '12 Months']);
+  assert.equal(nitro.length, 6);
+  const expected = [
+    ['Basic', '1 Month', 2], ['Basic', '3 Months', 10], ['Basic', '12 Months', 30],
+    ['Premium', '1 Month', 6], ['Premium', '3 Months', 20], ['Premium', '12 Months', 60]
+  ];
+  assert.deepEqual(nitro.map(p => [p.tier, p.term, p.price]), expected);
 });
 
-test('boost catalogue offers 1, 3, 12 quantities for 1- and 3-month terms at £1 per boost per month', () => {
+test('boost plans offer 4, 8, 12 and 24 boosts for one or three months at £1 per boost per month', () => {
   const boosts = products.filter(p => p.category === 'Boosts');
-  assert.equal(boosts.length, 6);
-  for (const quantity of [1, 3, 12]) {
+  assert.equal(boosts.length, 8);
+  for (const quantity of [4, 8, 12, 24]) {
     for (const months of [1, 3]) {
       const item = boosts.find(p => p.id === 'boost-' + quantity + '-' + months);
       assert.ok(item, 'missing ' + quantity + ' boosts / ' + months + ' months');
+      assert.equal(item.quantity, quantity);
       assert.equal(item.price, quantity * months);
       assert.equal(item.term, months + (months === 1 ? ' Month' : ' Months'));
     }
   }
 });
 
-test('payment methods and six approved FAQs are present', () => {
+test('payment methods and six FAQs are present with the revised pricing', () => {
   assert.deepEqual(paymentMethods.map(p => p.name), ['Cryptocurrency', 'Bank Transfer', 'PayPal', 'Discord Nitro Gift']);
   assert.deepEqual(faqs.map(faq => faq[0]), [
     'What’s available on HollowSpace?',
@@ -43,4 +46,7 @@ test('payment methods and six approved FAQs are present', () => {
     'Can I redeem a code?',
     'How can I contact support?'
   ]);
+  assert.match(faqs[1][1], /Basic Nitro: 1 Month £2; 3 Months £10; 12 Months £30/);
+  assert.match(faqs[1][1], /Premium Nitro: 1 Month £6; 3 Months £20; 12 Months £60/);
+  assert.match(faqs[2][1], /4, 8, 12 or 24 boosts/);
 });
