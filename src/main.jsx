@@ -7,28 +7,29 @@ function ProductCard({ product }) {
   return <article className="card">
     <div className="product-mark" aria-hidden="true"><span>HS</span><b>{product.badge}</b></div>
     <div className="inside">
-      <small>{product.category.toUpperCase()} · {product.term || 'Listed'}</small>
+      <small>{product.category === 'Boosts' ? 'SERVER BOOSTS' : 'USER NITRO'} · {product.term}</small>
       <h3>{product.name}</h3>
       <p>{product.description}</p>
-      <div className="price"><strong>£{product.price.toFixed(2)}</strong><button type="button" disabled title="Checkout has not been implemented">Checkout unavailable</button></div>
+      {product.category === 'Boosts' && <p className="fineprint">Availability and delivery aren’t currently confirmed.</p>}
+      <div className="price"><strong>£{product.price.toFixed(2)}</strong><button type="button" disabled title="Checkout is not yet available">Checkout Unavailable</button></div>
     </div>
   </article>;
 }
 
 const routes = {
   '/': 'HollowSpace',
-  '/boosts': 'Server boosts',
+  '/boosts': 'Server Boosts',
   '/accounts': 'User Nitro',
-  '/payments': 'Payment methods',
-  '/redeem': 'Redeem a code',
-  '/support': 'Support',
-  '/faq': 'Frequently asked questions',
-  '/reviews': 'Reviews',
-  '/login': 'Sign in',
-  '/register': 'Create account',
+  '/payments': 'Payment Methods',
+  '/redeem': 'Redeem a Code',
+  '/support': 'Need Help?',
+  '/faq': 'Frequently Asked Questions',
+  '/reviews': 'What People Say',
+  '/login': 'Sign In',
+  '/register': 'Create Account',
   '/dashboard': 'Dashboard',
-  '/terms': 'Terms of service',
-  '/privacy': 'Privacy policy',
+  '/terms': 'Terms of Service',
+  '/privacy': 'Privacy Policy',
 };
 
 function App() {
@@ -72,24 +73,24 @@ function App() {
 
   async function validateCode(value) {
     if (!apiBase) {
-      setMessage('Code validation is not connected on this deployment. Please contact the service operator.');
+      setMessage('Code validation isn’t available right now. Please contact the service operator.');
       return;
     }
     if (busy || submittedCode.current === value) return;
     submittedCode.current = value;
     setBusy(true);
-    setMessage('Checking code…');
+    setMessage('Checking Code…');
     try {
-      const response = await fetch(`${apiBase}/redeem/validate`, {
+      const response = await fetch(apiBase + '/redeem/validate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code: value }),
       });
       const payload = await response.json().catch(() => ({}));
-      setMessage(payload.message || (response.ok ? 'Code checked.' : 'Unable to validate this code.'));
+      setMessage(payload.message || (response.ok ? 'Code Checked.' : 'We couldn’t validate your code.'));
     } catch {
       submittedCode.current = '';
-      setMessage('Redemption service could not be reached. Try again later.');
+      setMessage('The redemption service is unavailable. Please try again later.');
     } finally {
       setBusy(false);
     }
@@ -105,24 +106,24 @@ function App() {
     if (updated.every(group => group.length === 5)) validateCode(updated.join('-'));
   }
 
-  const heading = routes[path] || 'Page not found';
+  const heading = routes[path] || 'Page Not Found';
   const listed = path === '/boosts' ? products.filter(p => p.category === 'Boosts') : products.filter(p => p.category === 'Accounts');
 
   return <>
     <header>
       <div className="nav wrap">
-        {link('/', <><img src={`${base}/hollowspace-logo.svg`} alt="" />HollowSpace</>, 'logo')}
-        <nav aria-label="Main navigation" className={menuOpen ? 'show' : ''}>
+        {link('/', <><img src={base + '/hollowspace-logo.svg'} alt="" />HollowSpace</>, 'logo')}
+        <nav aria-label="Main Navigation" className={menuOpen ? 'show' : ''}>
           {link('/accounts', 'User Nitro')}
-          {link('/boosts', 'Server boosts')}
+          {link('/boosts', 'Server Boosts')}
           {link('/payments', 'Payments')}
           {link('/redeem', 'Redeem')}
           {link('/support', 'Support')}
         </nav>
         <div className="right">
           {link('/support', 'Contact')}
-          {action('/boosts', 'Explore plans')}
-          <button type="button" className="hamb" aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+          {action('/boosts', 'View Plans')}
+          <button type="button" className="hamb" aria-label={menuOpen ? 'Close Menu' : 'Open Menu'}
             aria-expanded={menuOpen} onClick={() => setMenuOpen(open => !open)}>{menuOpen ? '×' : '☰'}</button>
         </div>
       </div>
@@ -132,48 +133,49 @@ function App() {
       {path === '/' ? <>
         <section className="hero wrap">
           <label>HOLLOWSPACE / DISCORD SERVICES</label>
-          <h1>Discord services.<br/><em>Without the noise.</em></h1>
-          <p>A straightforward catalogue with published prices.<br/>Checkout and fulfillment are not enabled yet.</p>
-          <div className="actions">{action('/boosts', 'Browse listings')}<button className="secondary" type="button" onClick={() => navigate('/redeem')}>I have a code →</button></div>
-          <div className="visual" aria-hidden="true"><div className="sphere"/><div className="ring r1"/><div className="ring r2"/><aside>Catalogue <span>Published</span></aside><aside className="aside2">Checkout · Not connected</aside></div>
-          <div className="trust"><span>LISTED PRICES</span><span>CHECKOUT NOT LIVE</span><span>SUPPORT INFORMATION</span></div>
+          <h1>Discord services.<br/><em>Made simple.</em></h1>
+          <p>Straightforward listings, clear prices, no unnecessary fuss.<br/>Browse our catalogue and explore available plans.</p>
+          <div className="actions">{action('/boosts', 'Browse Listings')}<button className="secondary" type="button" onClick={() => navigate('/redeem')}>Have a Code?</button></div>
+          <div className="visual" aria-hidden="true"><div className="sphere"/><div className="ring r1"/><div className="ring r2"/><aside>Catalogue <span>Live</span></aside><aside className="aside2">Checkout Unavailable</aside></div>
+          <div className="trust"><span>PRICES LISTED</span><span>CHECKOUT COMING SOON</span><span>SUPPORT INFORMATION</span></div>
         </section>
         <section className="wrap section">
-          <label>THE CATALOGUE</label><h2>Find a <em>listing.</em></h2>
+          <label>OUR CATALOGUE</label><h2>Find what <em>you need.</em></h2>
           <div className="grid">{products.slice(0, 3).map(product => <ProductCard key={product.id} product={product}/>)}</div>
-          <div className="actions">{action('/accounts', 'User Nitro plans')}{action('/boosts', 'Server boosts')}</div>
+          <div className="actions">{action('/accounts', 'User Nitro')}{action('/boosts', 'Server Boosts')}</div>
         </section>
         <section className="wrap section payment-section">
-          <label>PAYMENT METHODS</label><h2>Options planned for <em>checkout.</em></h2>
+          <label>PAYMENT OPTIONS</label><h2>Flexible payment <em>options.</em></h2>
+          <p>We’re planning to support several payment methods. Checkout isn’t available yet.</p>
           <div className="payment-grid">{paymentMethods.map(method => <article className="payment-card" key={method.name}><h3>{method.name}</h3><p>{method.detail}</p></article>)}</div>
-          <p className="fineprint">These methods are listed as intended options; no payment processor is connected.</p>
         </section>
         <section className="how"><div className="wrap">
-          <label>STATUS</label><h2>What is available <em>today?</em></h2>
-          <div className="steps">{[['01','Browse listings','Catalogue and pricing information are visible.'],['02','Checkout setup','Orders and payment processing are not yet available.'],['03','Fulfillment setup','Automated delivery and account claims are not implemented.']].map(step=><article key={step[0]}><small>{step[0]}</small><h3>{step[1]}</h3><p>{step[2]}</p></article>)}</div>
+          <label>SERVICE STATUS</label><h2>What’s <em>available?</em></h2>
+          <div className="steps">{[['01','Browse the Catalogue','Explore listings and view prices.'],['02','Checkout','Orders and payments aren’t available yet.'],['03','Delivery','Automated delivery is still in development.']].map(step=><article key={step[0]}><small>{step[0]}</small><h3>{step[1]}</h3><p>{step[2]}</p></article>)}</div>
         </div></section>
-        <section className="wrap section"><label>GOOD TO KNOW</label><h2>Quick <em>answers.</em></h2>{faqs.map(faq=><details key={faq[0]}><summary>{faq[0]} <span aria-hidden="true">＋</span></summary><p>{faq[1]}</p></details>)}{link('/faq','All FAQs →')}</section>
+        <section className="wrap section"><label>NEED TO KNOW?</label><h2>Frequently asked <em>questions.</em></h2>{faqs.map(faq=><details key={faq[0]}><summary>{faq[0]} <span aria-hidden="true">＋</span></summary><p>{faq[1]}</p></details>)}{link('/faq','View All FAQs')}</section>
       </> : path === '/boosts' || path === '/accounts' ? <section className="wrap section page">
-        <label>CATALOGUE / {path.slice(1).toUpperCase()}</label><h1>{heading}</h1>
-        <p>Listings and prices are informational. Checkout, payment and delivery are not currently connected.</p>
+        <label>{path === '/boosts' ? 'CATALOGUE / SERVER BOOSTS' : 'CATALOGUE / USER NITRO'}</label><h1>{heading}</h1>
+        <p>{path === '/boosts' ? 'Explore our server boost plans and pricing. Ordering and delivery aren’t available yet.' : 'Explore our Nitro plans and pricing. Ordering and delivery aren’t available yet.'}</p>
         <div className="grid">{listed.map(product => <ProductCard key={product.id} product={product}/>)}</div>
+        {path === '/boosts' && <p className="fineprint">£1 per boost, per month. Availability and delivery aren’t currently confirmed.</p>}
       </section> : path === '/redeem' ? <section className="wrap formpage">
-        <label>CODE VALIDATION</label><h1>Redeem a <em>code.</em></h1>
-        <p>Enter all three five-character groups. This endpoint can only validate availability; it cannot claim or fulfill a code.</p>
-        <div className="code-groups" aria-label="Redemption code">{parts.map((part, i)=><React.Fragment key={i}>{i > 0 && <span className="code-dash" aria-hidden="true">—</span>}<input ref={el => inputs.current[i] = el} aria-label={`Code group ${i+1}`} autoComplete="off" autoCapitalize="characters" maxLength={5} value={part} onChange={e => updateCodeGroup(i, e.target.value)} placeholder="XXXXX" /></React.Fragment>)}</div>
-        <p className="code-hint">15 letters or numbers · Validation only</p>{message && <p className="notice" role="status" aria-live="polite">{busy ? 'Validating…' : message}</p>}
-      </section> : path === '/payments' ? <section className="wrap section page"><label>PAYMENT OPTIONS</label><h1>Payment <em>methods.</em></h1><p>Planned methods, not active payment rails.</p><div className="payment-grid">{paymentMethods.map(method=><article className="payment-card" key={method.name}><h3>{method.name}</h3><p>{method.detail}</p></article>)}</div></section>
-      : path === '/faq' ? <section className="wrap formpage"><h1>{heading}</h1>{faqs.map(faq=><details key={faq[0]}><summary>{faq[0]} <span aria-hidden="true">＋</span></summary><p>{faq[1]}</p></details>)}</section>
-      : path === '/support' ? <section className="wrap formpage"><h1>{heading}</h1><p>There is no support-ticket backend or configured support mailbox in this repository yet. Please use the service's official contact channel, if one has been provided to you.</p></section>
-      : path === '/reviews' ? <section className="wrap formpage"><h1>{heading}</h1><p>Reviews are not collected or verified here. No testimonials are displayed.</p></section>
-      : path === '/login' || path === '/register' || path === '/dashboard' ? <section className="wrap formpage"><h1>{heading}</h1><p>Authentication and customer accounts are not implemented. This page is intentionally unavailable rather than presenting a fake sign-in flow.</p>{link('/support','Contact information')}</section>
-      : path === '/terms' || path === '/privacy' ? <section className="wrap formpage"><label>LEGAL INFORMATION</label><h1>{heading}</h1><p>This policy has not been published. Do not rely on this placeholder as contractual terms or a privacy notice. The operator must provide reviewed, accurate information before taking orders or collecting customer data.</p></section>
-      : <section className="wrap formpage"><h1>Page not found</h1><p>This route does not exist.</p>{link('/','Return home')}</section>}
+        <label>CODE REDEMPTION</label><h1>Redeem a <em>Code.</em></h1>
+        <p>Enter your 15-character code below. Code validation isn’t currently available.</p>
+        <div className="code-groups" aria-label="Redemption Code">{parts.map((part, i)=><React.Fragment key={i}>{i > 0 && <span className="code-dash" aria-hidden="true">—</span>}<input ref={el => inputs.current[i] = el} aria-label={'Code Group ' + (i+1)} autoComplete="off" autoCapitalize="characters" maxLength={5} value={part} onChange={e => updateCodeGroup(i, e.target.value)} placeholder="XXXXX" /></React.Fragment>)}</div>
+        <p className="code-hint">15 characters · Letters and numbers</p>{message && <p className="notice" role="status" aria-live="polite">{busy ? 'Validating…' : message}</p>}
+      </section> : path === '/payments' ? <section className="wrap section page"><label>PAYMENT OPTIONS</label><h1>Payment Methods</h1><p>These are the payment methods we’re planning to support. None are available for checkout yet.</p><div className="payment-grid">{paymentMethods.map(method=><article className="payment-card" key={method.name}><h3>{method.name}</h3><p>{method.detail}</p></article>)}</div></section>
+      : path === '/faq' ? <section className="wrap formpage"><label>FREQUENTLY ASKED QUESTIONS</label><h1>{heading}</h1>{faqs.map(faq=><details key={faq[0]}><summary>{faq[0]} <span aria-hidden="true">＋</span></summary><p>{faq[1]}</p></details>)}</section>
+      : path === '/support' ? <section className="wrap formpage"><label>SUPPORT</label><h1>Need Help?</h1><p>Our support system isn’t available yet.</p><p>Please use an official contact channel if one has been provided.</p></section>
+      : path === '/reviews' ? <section className="wrap formpage"><label>CUSTOMER REVIEWS</label><h1>What People Say</h1><p>Customer reviews aren’t available yet.</p></section>
+      : path === '/login' || path === '/register' || path === '/dashboard' ? <section className="wrap formpage"><h1>{heading}</h1><p>Accounts aren’t available yet.</p><p>Sign-in and registration aren’t currently supported.</p>{link('/support','Contact Information')}</section>
+      : path === '/terms' || path === '/privacy' ? <section className="wrap formpage"><label>LEGAL INFORMATION</label><h1>{heading}</h1><p>Our terms of service and privacy policy haven’t been published yet. Please check back later.</p></section>
+      : <section className="wrap formpage"><h1>Page Not Found</h1><p>Sorry, we couldn’t find that page.</p>{link('/','Return Home')}</section>}
     </main>
     <footer><div className="wrap foot">
-      <div>{link('/', <><img src={`${base}/hollowspace-logo.svg`} alt="" />HollowSpace</>, 'logo')}<p>Clear listings. Honest status.</p></div>
-      <div>{[['User Nitro','/accounts'],['Server boosts','/boosts'],['Payments','/payments'],['Redeem','/redeem'],['Support','/support'],['FAQ','/faq'],['Terms','/terms'],['Privacy','/privacy']].map(([label, route])=>link(route,label))}</div>
-      <small>© 2026 HollowSpace · Independent service, not affiliated with Discord Inc.</small>
+      <div>{link('/', <><img src={base + '/hollowspace-logo.svg'} alt="" />HollowSpace</>, 'logo')}<p>Discord services. Made simple.</p></div>
+      <div>{[['User Nitro','/accounts'],['Server Boosts','/boosts'],['Payments','/payments'],['Redeem','/redeem'],['Support','/support'],['FAQ','/faq'],['Terms of Service','/terms'],['Privacy Policy','/privacy']].map(([label, route])=>link(route,label))}</div>
+      <small>© 2026 HollowSpace. Independent service, not affiliated with Discord Inc.</small>
     </div></footer>
   </>;
 }
