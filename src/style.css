@@ -13,3 +13,11 @@ header{position:sticky;top:0;z-index:10;background:#08070ce8;backdrop-filter:blu
 .group-choice{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:28px 0 18px}.group-choice span{font:10px 'DM Mono';letter-spacing:1px;color:#9992a5;margin-right:5px}.group-choice button{padding:9px 12px;background:#111018;border:1px solid #302b3b;border-radius:6px;color:#aaa;font-size:11px}.group-choice button.selected{border-color:#a65be7;color:#f1d9ff;background:#21142e}.code-groups{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}.code-groups input{width:0;min-width:0;flex:1;text-align:center;padding:15px 3px!important;font:600 15px 'DM Mono';letter-spacing:1px;text-transform:uppercase}.code-dash{color:#686174;font-size:12px}.code-hint{font:10px 'DM Mono'!important;color:#777181!important}@media(max-width:540px){.code-groups{gap:4px}.code-groups input{font-size:12px;padding:13px 1px!important}.code-dash{font-size:10px}.group-choice{gap:6px}.group-choice span{width:100%}}
 
 .payment-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:28px 0}.payment-card{border:1px solid #292631;background:linear-gradient(150deg,#100e16,#0b0a0f);border-radius:9px;padding:20px}.payment-card h3{font-size:15px;margin:0 0 10px}.payment-card p,.fineprint{font-size:12px;color:#a19cab;line-height:1.8}.fineprint{font-size:10px}@media(max-width:760px){.payment-grid{grid-template-columns:1fr 1fr}}@media(max-width:480px){.payment-grid{grid-template-columns:1fr}}
+
+/* Accessibility and state clarity refinements */
+:where(a,button,input,textarea,summary):focus-visible{outline:2px solid #b98aff;outline-offset:3px}
+button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.45);transform:none!important;box-shadow:none!important}
+.price button:disabled{color:#aaa;background:#15131a;border-color:#34303b}
+.notice{line-height:1.65;color:#e5d5fa;background:#15101d}
+nav a[aria-current="page"]{color:#fff}
+@media(max-width:760px){.nav nav.show{z-index:20;box-shadow:0 16px 30px #0008}.nav nav.show a{padding:8px 0;width:100%;text-align:center}}
